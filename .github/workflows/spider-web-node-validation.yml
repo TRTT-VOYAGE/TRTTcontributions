@@ -1,0 +1,32 @@
+name: Spider Web Node Manifest Validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/TRTT-SPIDER-WEB-NODE.yml"
+      - "scripts/validate_spider_web_node.py"
+      - "tests/test_spider_web_node.py"
+      - ".github/workflows/spider-web-node-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/TRTT-SPIDER-WEB-NODE.yml"
+      - "scripts/validate_spider_web_node.py"
+      - "tests/test_spider_web_node.py"
+      - ".github/workflows/spider-web-node-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-node-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - name: Show Python version
+        run: python3 --version
+      - name: Validate manifest lifecycle and truth boundary
+        run: python3 scripts/validate_spider_web_node.py
+      - name: Run manifest regression tests
+        run: python3 -m unittest discover -s tests -p "test_spider_web_node.py" -v
